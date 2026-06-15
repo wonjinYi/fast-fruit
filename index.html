@@ -28,33 +28,46 @@
 
     <main class="workspace">
       <section class="panel sprite-panel" aria-labelledby="sprite-title">
-        <div class="panel-header">
-          <h2 id="sprite-title">스프라이트 시트</h2>
-          <div class="zoom-controls" role="group" aria-label="스프라이트 시트 확대 축소">
-            <button id="sheetZoomOut" type="button" aria-label="축소">-</button>
-            <button id="sheetZoomReset" type="button">100%</button>
-            <button id="sheetZoomIn" type="button" aria-label="확대">+</button>
-            <span id="sheetZoomValue">100%</span>
+        <div class="sprite-controls-panel">
+          <div class="panel-header">
+            <h2 id="sprite-title">스프라이트 시트</h2>
+            <div class="zoom-controls" role="group" aria-label="스프라이트 시트 확대 축소">
+              <button id="sheetZoomOut" type="button" aria-label="축소">-</button>
+              <button id="sheetZoomReset" type="button">100%</button>
+              <button id="sheetZoomIn" type="button" aria-label="확대">+</button>
+              <span id="sheetZoomValue">100%</span>
+            </div>
           </div>
-        </div>
 
-        <div class="control-stack">
-          <label class="file-field">
-            <span>이미지</span>
-            <input id="spriteFile" type="file" accept="image/png,image/gif,image/jpeg,image/webp">
-          </label>
+          <div class="control-stack">
+            <label class="file-field">
+              <span>이미지</span>
+              <input id="spriteFile" type="file" accept="image/png,image/gif,image/jpeg,image/webp">
+            </label>
 
-          <div class="field-grid">
-            <label>
-              <span>타일 너비</span>
-              <input id="tileWidth" type="number" min="1" value="48" inputmode="numeric">
-            </label>
-            <label>
-              <span>타일 높이</span>
-              <input id="tileHeight" type="number" min="1" value="48" inputmode="numeric">
-            </label>
-            <button id="applyTileSize" type="button">타일 크기 적용</button>
+            <div class="field-grid">
+              <label>
+                <span>타일 너비</span>
+                <input id="tileWidth" type="number" min="1" value="48" inputmode="numeric">
+              </label>
+              <label>
+                <span>타일 높이</span>
+                <input id="tileHeight" type="number" min="1" value="48" inputmode="numeric">
+              </label>
+              <button id="applyTileSize" type="button">타일 크기 적용</button>
+            </div>
           </div>
+
+          <dl class="meta-list">
+            <div>
+              <dt>시트</dt>
+              <dd id="sheetMeta">없음</dd>
+            </div>
+            <div>
+              <dt>선택</dt>
+              <dd id="selectionMeta">없음</dd>
+            </div>
+          </dl>
         </div>
 
         <div class="canvas-shell sheet-shell">
@@ -63,17 +76,6 @@
             <canvas id="sheetGridCanvas" class="grid-canvas" width="320" height="240" aria-hidden="true"></canvas>
           </div>
         </div>
-
-        <dl class="meta-list">
-          <div>
-            <dt>시트</dt>
-            <dd id="sheetMeta">없음</dd>
-          </div>
-          <div>
-            <dt>선택</dt>
-            <dd id="selectionMeta">없음</dd>
-          </div>
-        </dl>
       </section>
 
       <section class="panel editor-panel" aria-labelledby="editor-title">

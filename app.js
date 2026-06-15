@@ -149,7 +149,7 @@ function drawSheet() {
   sheetCtx.imageSmoothingEnabled = false;
 
   if (!state.image) {
-    sheetCtx.fillStyle = "#f9fbf7";
+    sheetCtx.fillStyle = state.viewBackgroundColor;
     sheetCtx.fillRect(0, 0, els.sheetCanvas.width, els.sheetCanvas.height);
     sheetCtx.fillStyle = "#647067";
     sheetCtx.font = "16px Arial";
@@ -371,6 +371,11 @@ function startSheetSelection(event) {
   }
 
   if (!state.image || state.tileCols === 0 || state.tileRows === 0) {
+    if (!state.image) {
+      els.spriteFile.click();
+      return;
+    }
+
     setStatus("유효한 스프라이트 시트와 타일 크기를 먼저 설정하세요.", "error");
     return;
   }
@@ -790,6 +795,7 @@ function updateExportPlaceholder() {
 function updateViewBackgroundColor() {
   state.viewBackgroundColor = els.viewBackgroundColor.value || "#f0f0f0";
   document.documentElement.style.setProperty("--canvas-bg", state.viewBackgroundColor);
+  drawSheet();
 }
 
 function setMode(mode) {

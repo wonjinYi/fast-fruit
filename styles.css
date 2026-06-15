@@ -333,40 +333,15 @@ body[data-mode="extract"] .sprite-panel {
   display: contents;
 }
 
-body[data-mode="extract"] .sprite-panel > .panel-header,
-body[data-mode="extract"] .sprite-panel > .control-stack,
-body[data-mode="extract"] .sprite-panel > .meta-list {
+body[data-mode="extract"] .sprite-controls-panel {
   grid-column: 1;
+  align-self: start;
   min-width: 0;
   padding: 16px;
   border: 1px solid var(--line);
+  border-radius: 8px;
   background: var(--panel);
   box-shadow: var(--shadow);
-}
-
-body[data-mode="extract"] .sprite-panel > .panel-header {
-  align-self: start;
-  border-radius: 8px 8px 0 0;
-  border-bottom: 0;
-  margin-bottom: 0;
-  padding-bottom: 8px;
-}
-
-body[data-mode="extract"] .sprite-panel > .control-stack {
-  align-self: start;
-  border-top: 0;
-  border-bottom: 0;
-  border-radius: 0;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-body[data-mode="extract"] .sprite-panel > .meta-list {
-  align-self: end;
-  border-top: 0;
-  border-radius: 0 0 8px 8px;
-  margin: 0;
-  padding-top: 8px;
 }
 
 body[data-mode="extract"] .sheet-shell {
@@ -374,6 +349,9 @@ body[data-mode="extract"] .sheet-shell {
   grid-row: 1 / span 3;
   min-height: 0;
   margin-top: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--canvas-bg);
   box-shadow: var(--shadow);
 }
 
@@ -526,6 +504,7 @@ canvas {
   position: relative;
   width: max-content;
   height: max-content;
+  background: var(--canvas-bg);
 }
 
 .grid-canvas {
@@ -544,6 +523,7 @@ canvas {
   width: auto;
   height: auto;
   max-width: none;
+  background: var(--canvas-bg);
 }
 
 .editor-panel {
@@ -739,9 +719,7 @@ body[data-mode="extract"] .side-column .layers-panel {
     grid-template-columns: 1fr;
   }
 
-  body[data-mode="extract"] .sprite-panel > .panel-header,
-  body[data-mode="extract"] .sprite-panel > .control-stack,
-  body[data-mode="extract"] .sprite-panel > .meta-list,
+  body[data-mode="extract"] .sprite-controls-panel,
   body[data-mode="extract"] .sheet-shell,
   body[data-mode="extract"] .side-column {
     grid-column: 1;
