@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fast Fruit</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>Fast Fruit</h1>
+      <div class="topbar-controls">
+        <label class="header-color-field">
+          <span>배경색</span>
+          <input id="viewBackgroundColor" type="color" value="#f0f0f0">
+        </label>
+        <button id="helpButton" type="button" class="help-button" aria-label="사용법">?</button>
+        <div class="status" id="status" role="status" aria-live="polite">스프라이트 시트를 불러오세요.</div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel sprite-panel" aria-labelledby="sprite-title">
+        <div class="panel-header">
+          <h2 id="sprite-title">스프라이트 시트</h2>
+          <div class="zoom-controls" role="group" aria-label="스프라이트 시트 확대 축소">
+            <button id="sheetZoomOut" type="button" aria-label="축소">-</button>
+            <button id="sheetZoomReset" type="button">100%</button>
+            <button id="sheetZoomIn" type="button" aria-label="확대">+</button>
+            <span id="sheetZoomValue">100%</span>
+          </div>
+        </div>
+
+        <div class="control-stack">
+          <label class="file-field">
+            <span>이미지</span>
+            <input id="spriteFile" type="file" accept="image/png,image/gif,image/jpeg,image/webp">
+          </label>
+
+          <div class="field-grid">
+            <label>
+              <span>타일 너비</span>
+              <input id="tileWidth" type="number" min="1" value="48" inputmode="numeric">
+            </label>
+            <label>
+              <span>타일 높이</span>
+              <input id="tileHeight" type="number" min="1" value="48" inputmode="numeric">
+            </label>
+            <button id="applyTileSize" type="button">타일 크기 적용</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell sheet-shell">
+          <div class="canvas-stage">
+            <canvas id="sheetCanvas" width="320" height="240" aria-label="스프라이트 시트 미리보기"></canvas>
+            <canvas id="sheetGridCanvas" class="grid-canvas" width="320" height="240" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <dl class="meta-list">
+          <div>
+            <dt>시트</dt>
+            <dd id="sheetMeta">없음</dd>
+          </div>
+          <div>
+            <dt>선택</dt>
+            <dd id="selectionMeta">없음</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel editor-panel" aria-labelledby="editor-title">
+        <div class="panel-header editor-header">
+          <h2 id="editor-title">작업 캔버스</h2>
+          <div class="editor-actions">
+            <div class="zoom-controls" role="group" aria-label="작업 캔버스 확대 축소">
+              <button id="editorZoomOut" type="button" aria-label="축소">-</button>
+              <button id="editorZoomReset" type="button">100%</button>
+              <button id="editorZoomIn" type="button" aria-label="확대">+</button>
+              <span id="editorZoomValue">100%</span>
+            </div>
+            <div class="tool-toggle" role="group" aria-label="편집 도구">
+              <button id="brushTool" type="button" class="active" aria-pressed="true">브러시 B</button>
+              <button id="eraserTool" type="button" aria-pressed="false">지우개 E</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-shell editor-shell">
+          <div class="canvas-stage">
+            <canvas id="editorCanvas" width="768" height="768" aria-label="타일 편집 캔버스"></canvas>
+            <canvas id="editorGridCanvas" class="grid-canvas" width="768" height="768" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel" aria-labelledby="layers-title">
+          <div class="panel-header">
+            <h2 id="layers-title">레이어</h2>
+            <button id="addLayer" type="button">추가</button>
+          </div>
+          <div id="layerList" class="layer-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="export-title">
+          <div class="panel-header">
+            <h2 id="export-title">내보내기</h2>
+          </div>
+          <label class="select-field">
+            <span>파일 이름</span>
+            <input id="exportFileName" type="text" placeholder="확장자 없이 입력" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="select-field">
+            <span>크롭 모드</span>
+            <select id="exportMode">
+              <option value="art" selected>아트 영역 크롭</option>
+              <option value="tiles">사용된 타일 크롭</option>
+            </select>
+          </label>
+          <button id="exportPng" type="button" class="primary">PNG 내보내기</button>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="helpDialog" class="help-dialog" aria-labelledby="help-title">
+      <div class="help-card">
+        <div class="help-head">
+          <h2 id="help-title">사용법</h2>
+          <button id="helpClose" type="button" aria-label="닫기">닫기</button>
+        </div>
+        <div class="help-intro">
+          <strong>Fast Fruit는 스프라이트 시트를 타일로 잘라 16x16 캔버스에 찍고 PNG로 내보내는 도구입니다.</strong>
+        </div>
+        <div class="help-grid">
+          <section class="help-item">
+            <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="8" y="10" width="32" height="28" rx="4"></rect>
+              <path d="M15 30l6-7 5 5 4-4 6 6"></path>
+              <path d="M14 16h20"></path>
+            </svg>
+            <h3>이미지 불러오기</h3>
+            <p>스프라이트 시트를 선택하고 타일 너비와 높이를 적용합니다.</p>
+          </section>
+          <section class="help-item">
+            <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="8" y="8" width="32" height="32" rx="3"></rect>
+              <path d="M8 18h32M8 28h32M18 8v32M28 8v32"></path>
+              <rect x="18" y="18" width="20" height="20" rx="2" class="accent-shape"></rect>
+            </svg>
+            <h3>여러 타일 선택</h3>
+            <p>스프라이트 시트에서 왼쪽 드래그로 한 개 이상의 타일을 선택합니다.</p>
+          </section>
+          <section class="help-item">
+            <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="7" y="8" width="34" height="28" rx="4"></rect>
+              <path d="M14 16h20M14 24h14"></path>
+              <path d="M30 31l8 8"></path>
+              <path d="M32 38h6v-6"></path>
+            </svg>
+            <h3>스탬프 배치</h3>
+            <p>캔버스에 마우스를 올려 프리뷰를 보고 클릭 또는 드래그로 배치합니다.</p>
+          </section>
+          <section class="help-item">
+            <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="21" cy="21" r="11"></circle>
+              <path d="M29 29l9 9"></path>
+              <path d="M21 15v12M15 21h12"></path>
+            </svg>
+            <h3>확대와 이동</h3>
+            <p><strong>- / +</strong> 또는 휠로 확대/축소하고, 오른쪽/휠 드래그로 이동합니다.</p>
+          </section>
+          <section class="help-item">
+            <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="9" y="12" width="30" height="24" rx="4"></rect>
+              <path d="M15 20h6M27 20h6M15 28h18"></path>
+            </svg>
+            <h3>도구 전환</h3>
+            <p><kbd>B</kbd> 브러시, <kbd>E</kbd> 지우개를 사용합니다.</p>
+          </section>
+          <section class="help-item">
+            <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M24 8v22"></path>
+              <path d="M15 22l9 9 9-9"></path>
+              <rect x="10" y="35" width="28" height="5" rx="2"></rect>
+            </svg>
+            <h3>PNG 내보내기</h3>
+            <p>파일 이름은 확장자 없이 입력하고, 원하는 크롭 모드로 저장합니다.</p>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
