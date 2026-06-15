@@ -6,9 +6,16 @@
     <title>Fast Fruit</title>
     <link rel="stylesheet" href="styles.css">
   </head>
-  <body>
+  <body data-mode="canvas">
     <header class="topbar">
-      <h1>Fast Fruit</h1>
+      <h1 id="appTitle">Fast Fruit</h1>
+      <div class="mode-switch-wrap">
+        <span class="mode-switch-label">모드</span>
+        <div class="mode-switch" role="group" aria-label="모드 선택">
+          <button id="canvasMode" type="button" class="active" aria-pressed="true">캔버스</button>
+          <button id="extractMode" type="button" aria-pressed="false">추출</button>
+        </div>
+      </div>
       <div class="topbar-controls">
         <label class="header-color-field">
           <span>배경색</span>
@@ -95,7 +102,7 @@
       </section>
 
       <aside class="side-column">
-        <section class="panel" aria-labelledby="layers-title">
+        <section class="panel layers-panel" aria-labelledby="layers-title">
           <div class="panel-header">
             <h2 id="layers-title">레이어</h2>
             <button id="addLayer" type="button">추가</button>
@@ -130,7 +137,7 @@
           <button id="helpClose" type="button" aria-label="닫기">닫기</button>
         </div>
         <div class="help-intro">
-          <strong>Fast Fruit는 스프라이트 시트를 타일로 잘라 16x16 캔버스에 찍고 PNG로 내보내는 도구입니다.</strong>
+          <strong id="helpIntroText">Fast Fruit는 스프라이트 시트를 타일로 잘라 16x16 캔버스에 찍고 PNG로 내보내는 도구입니다.</strong>
         </div>
         <div class="help-grid">
           <section class="help-item">
@@ -151,7 +158,7 @@
             <h3>여러 타일 선택</h3>
             <p>스프라이트 시트에서 왼쪽 드래그로 한 개 이상의 타일을 선택합니다.</p>
           </section>
-          <section class="help-item">
+          <section class="help-item help-canvas-only">
             <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
               <rect x="7" y="8" width="34" height="28" rx="4"></rect>
               <path d="M14 16h20M14 24h14"></path>
@@ -160,6 +167,15 @@
             </svg>
             <h3>스탬프 배치</h3>
             <p>캔버스에 마우스를 올려 프리뷰를 보고 클릭 또는 드래그로 배치합니다.</p>
+          </section>
+          <section class="help-item help-extract-only">
+            <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="8" y="8" width="32" height="32" rx="3"></rect>
+              <path d="M8 20h32M8 32h32M20 8v32M32 8v32"></path>
+              <path d="M18 18h16v16H18z" class="accent-shape"></path>
+            </svg>
+            <h3>바로 추출</h3>
+            <p>선택한 타일 영역을 캔버스 없이 PNG로 바로 저장합니다.</p>
           </section>
           <section class="help-item">
             <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
@@ -170,7 +186,7 @@
             <h3>확대와 이동</h3>
             <p><strong>- / +</strong> 또는 휠로 확대/축소하고, 오른쪽/휠 드래그로 이동합니다.</p>
           </section>
-          <section class="help-item">
+          <section class="help-item help-canvas-only">
             <svg class="help-icon" viewBox="0 0 48 48" aria-hidden="true">
               <rect x="9" y="12" width="30" height="24" rx="4"></rect>
               <path d="M15 20h6M27 20h6M15 28h18"></path>

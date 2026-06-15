@@ -91,9 +91,9 @@ button.active:hover {
 
 .topbar {
   flex: 0 0 auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   padding: 16px clamp(16px, 3vw, 40px);
   border-bottom: 1px solid var(--line);
@@ -110,6 +110,38 @@ button.active:hover {
   font-size: clamp(22px, 3vw, 30px);
 }
 
+.mode-switch-wrap {
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.mode-switch-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mode-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f8faf7;
+}
+
+.mode-switch button {
+  width: auto;
+  min-height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .panel-header p {
   margin: 6px 0 0;
   color: var(--muted);
@@ -118,6 +150,7 @@ button.active:hover {
 .topbar-controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 14px;
   min-width: 0;
 }
@@ -281,6 +314,77 @@ kbd {
   min-height: 0;
   overflow: hidden;
   padding: 18px clamp(12px, 2vw, 24px) 24px;
+}
+
+body[data-mode="extract"] .workspace {
+  grid-template-columns: minmax(260px, 360px) minmax(420px, 1fr) minmax(260px, 340px);
+}
+
+body[data-mode="extract"] .editor-panel,
+body[data-mode="extract"] .layers-panel {
+  display: none;
+}
+
+body[data-mode="extract"] .side-column {
+  min-width: 0;
+}
+
+body[data-mode="extract"] .sprite-panel {
+  display: contents;
+}
+
+body[data-mode="extract"] .sprite-panel > .panel-header,
+body[data-mode="extract"] .sprite-panel > .control-stack,
+body[data-mode="extract"] .sprite-panel > .meta-list {
+  grid-column: 1;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+body[data-mode="extract"] .sprite-panel > .panel-header {
+  align-self: start;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 8px;
+}
+
+body[data-mode="extract"] .sprite-panel > .control-stack {
+  align-self: start;
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+body[data-mode="extract"] .sprite-panel > .meta-list {
+  align-self: end;
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  margin: 0;
+  padding-top: 8px;
+}
+
+body[data-mode="extract"] .sheet-shell {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  min-height: 0;
+  margin-top: 0;
+  box-shadow: var(--shadow);
+}
+
+body[data-mode="extract"] .side-column {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+}
+
+body[data-mode="canvas"] .help-extract-only,
+body[data-mode="extract"] .help-canvas-only {
+  display: none;
 }
 
 .workspace > * {
@@ -580,16 +684,34 @@ canvas {
   margin-bottom: 0;
 }
 
+body[data-mode="extract"] .side-column .layers-panel {
+  display: none;
+}
+
 @media (max-width: 1100px) {
   .workspace {
     grid-template-columns: minmax(260px, 340px) minmax(420px, 1fr);
     overflow: auto;
   }
 
+  body[data-mode="extract"] .workspace {
+    grid-template-columns: minmax(260px, 340px) minmax(420px, 1fr);
+  }
+
   .side-column {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+
+  body[data-mode="extract"] .sheet-shell {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  body[data-mode="extract"] .side-column {
+    grid-column: 1 / -1;
+    grid-row: auto;
   }
 }
 
@@ -601,7 +723,7 @@ canvas {
 
   .topbar {
     align-items: stretch;
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 
   .help-grid {
@@ -611,6 +733,19 @@ canvas {
   .workspace,
   .side-column {
     grid-template-columns: 1fr;
+  }
+
+  body[data-mode="extract"] .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-mode="extract"] .sprite-panel > .panel-header,
+  body[data-mode="extract"] .sprite-panel > .control-stack,
+  body[data-mode="extract"] .sprite-panel > .meta-list,
+  body[data-mode="extract"] .sheet-shell,
+  body[data-mode="extract"] .side-column {
+    grid-column: 1;
+    grid-row: auto;
   }
 
   .field-grid {

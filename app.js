@@ -6,6 +6,9 @@ const MAX_ZOOM = 6;
 const ZOOM_STEP = 1.2;
 
 const els = {
+  appTitle: document.getElementById("appTitle"),
+  canvasMode: document.getElementById("canvasMode"),
+  extractMode: document.getElementById("extractMode"),
   status: document.getElementById("status"),
   spriteFile: document.getElementById("spriteFile"),
   tileWidth: document.getElementById("tileWidth"),
@@ -37,6 +40,7 @@ const els = {
   exportPng: document.getElementById("exportPng"),
   helpButton: document.getElementById("helpButton"),
   helpDialog: document.getElementById("helpDialog"),
+  helpIntroText: document.getElementById("helpIntroText"),
   helpClose: document.getElementById("helpClose"),
 };
 
@@ -46,6 +50,7 @@ const editorCtx = els.editorCanvas.getContext("2d");
 const editorGridCtx = els.editorGridCanvas.getContext("2d");
 
 const state = {
+  mode: "canvas",
   image: null,
   imageName: "",
   tileWidth: 48,
@@ -637,18 +642,17 @@ function renderFullScene() {
   return canvas;
 }
 
-function exportArtBounds() {
-  const full = renderFullScene();
-  const ctx = full.getContext("2d");
-  const pixels = ctx.getImageData(0, 0, full.width, full.height).data;
-  let minX = full.width;
-  let minY = full.height;
+function cropCanvasToArtBounds(source) {
+  const ctx = source.getContext("2d");
+  const pixels = ctx.getImageData(0, 0, source.width, source.height).data;
+  let minX = source.width;
+  let minY = source.height;
   let maxX = -1;
   let maxY = -1;
 
-  for (let y = 0; y < full.height; y += 1) {
-    for (let x = 0; x < full.width; x += 1) {
-      const alpha = pixels[(y * full.width + x) * 4 + 3];
+  for (let y = 0; y < source.height; y += 1) {
+    for (let x = 0; x < source.width; x += 1) {
+      const alpha = pixels[(y * source.width + x) * 4 + 3];
 
       if (alpha > 0) {
         minX = Math.min(minX, x);
@@ -666,9 +670,13 @@ function exportArtBounds() {
   const output = document.createElement("canvas");
   output.width = maxX - minX + 1;
   output.height = maxY - minY + 1;
-  output.getContext("2d").drawImage(full, minX, minY, output.width, output.height, 0, 0, output.width, output.height);
+  output.getContext("2d").drawImage(source, minX, minY, output.width, output.height, 0, 0, output.width, output.height);
 
   return output;
+}
+
+function exportArtBounds() {
+  return cropCanvasToArtBounds(renderFullScene());
 }
 
 function exportUsedTiles() {
@@ -689,6 +697,37 @@ function exportUsedTiles() {
   renderLayers(ctx, bounds.minCol, bounds.minRow, colCount, rowCount, 0, 0);
 
   return output;
+}
+
+function renderSelectedSheetArea() {
+  if (!state.image || !isValidSelection(state.selection)) {
+    throw new Error("sheet-selection-empty");
+  }
+
+  const output = document.createElement("canvas");
+  output.width = state.selection.width * state.tileWidth;
+  output.height = state.selection.height * state.tileHeight;
+
+  const ctx = output.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    state.image,
+    state.selection.col * state.tileWidth,
+    state.selection.row * state.tileHeight,
+    output.width,
+    output.height,
+    0,
+    0,
+    output.width,
+    output.height,
+  );
+
+  return output;
+}
+
+function exportExtractSelection() {
+  const selectedArea = renderSelectedSheetArea();
+  return els.exportMode.value === "art" ? cropCanvasToArtBounds(selectedArea) : selectedArea;
 }
 
 function getUsedTileBounds() {
@@ -751,6 +790,26 @@ function updateExportPlaceholder() {
 function updateViewBackgroundColor() {
   state.viewBackgroundColor = els.viewBackgroundColor.value || "#f0f0f0";
   document.documentElement.style.setProperty("--canvas-bg", state.viewBackgroundColor);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.body.dataset.mode = mode;
+  els.appTitle.textContent = mode === "extract" ? "Super Fast Fruit" : "Fast Fruit";
+  els.canvasMode.classList.toggle("active", mode === "canvas");
+  els.extractMode.classList.toggle("active", mode === "extract");
+  els.canvasMode.setAttribute("aria-pressed", String(mode === "canvas"));
+  els.extractMode.setAttribute("aria-pressed", String(mode === "extract"));
+  els.helpIntroText.textContent = mode === "extract"
+    ? "Super Fast Fruit는 스프라이트 시트에서 선택한 타일 영역을 캔버스 없이 PNG로 바로 내보내는 도구입니다."
+    : "Fast Fruit는 스프라이트 시트를 타일로 잘라 16x16 캔버스에 찍고 PNG로 내보내는 도구입니다.";
+
+  if (!state.image) {
+    setStatus("스프라이트 시트를 불러오세요.");
+    return;
+  }
+
+  setStatus(mode === "extract" ? "추출 모드입니다. 스프라이트 시트 영역을 선택하세요." : "캔버스 모드입니다.", "ok");
 }
 
 function getCanvasView(viewName) {
@@ -948,7 +1007,7 @@ function isTypingTarget(target) {
 }
 
 function handleKeyDown(event) {
-  if (isTypingTarget(event.target)) {
+  if (isTypingTarget(event.target) || state.mode !== "canvas") {
     return;
   }
 
@@ -1009,9 +1068,21 @@ function exportPng() {
   }
 
   try {
-    const output = els.exportMode.value === "tiles" ? exportUsedTiles() : exportArtBounds();
+    const output = state.mode === "extract"
+      ? exportExtractSelection()
+      : els.exportMode.value === "tiles" ? exportUsedTiles() : exportArtBounds();
     downloadCanvas(output);
   } catch (error) {
+    if (error.message === "sheet-selection-empty") {
+      setStatus("내보낼 스프라이트 시트 영역을 먼저 선택하세요.", "error");
+      return;
+    }
+
+    if (state.mode === "extract" && error.message === "visible-pixels-empty") {
+      setStatus("선택 영역에 내보낼 픽셀이 없습니다.", "error");
+      return;
+    }
+
     if (error.message === "visible-pixels-empty" || error.message === "used-tiles-empty") {
       setStatus("내보낼 표시 레이어의 타일이 없습니다.", "error");
       return;
@@ -1023,6 +1094,8 @@ function exportPng() {
 }
 
 function bindEvents() {
+  els.canvasMode.addEventListener("click", () => setMode("canvas"));
+  els.extractMode.addEventListener("click", () => setMode("extract"));
   els.spriteFile.addEventListener("change", () => loadSpriteFile(els.spriteFile.files[0]));
   els.applyTileSize.addEventListener("click", applyTileSize);
   els.sheetCanvas.addEventListener("pointerdown", startSheetSelection);
@@ -1108,6 +1181,7 @@ function bindEvents() {
 }
 
 function init() {
+  setMode("canvas");
   resizeCanvases();
   updateMeta();
   updateExportPlaceholder();
